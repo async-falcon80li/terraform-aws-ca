@@ -9,7 +9,11 @@ from utils_tests.aws.lambdas import get_lambda_name
 
 
 def main():  # pylint:disable=too-many-locals
-    """Create test certificate for default Serverless CA environment"""
+    """
+    Create test client certificate for default Serverless CA environment
+    /tmp location of certificates and keys is for test purposes only
+    In production, change location to e.g. /certs with locked down permissions
+    """
 
     # set variables
     lifetime = 90
@@ -19,9 +23,9 @@ def main():  # pylint:disable=too-many-locals
     state = "England"
     organization = "Serverless Inc"
     organizational_unit = "Security Operations"
-    output_path_cert_key = "/certs/serverless-key.pem"
-    output_path_cert = "/certs/serverless-cert.pem"
-    output_path_cert_combined = "/certs/serverless-cert-key.pem"
+    output_path_cert_key = "/tmp/client-key.pem"
+    output_path_cert = "/tmp/client-cert.pem"
+    output_path_cert_combined = "/tmp/client-cert-key.pem"
     key_alias = "serverless-tls-keygen-dev"
 
     # create key pair using symmetric KMS key to provide entropy
@@ -69,15 +73,19 @@ def main():  # pylint:disable=too-many-locals
     if output_path_cert_key:
         with open(output_path_cert_key, "w", encoding="utf-8") as f:
             f.write(key_data.decode("utf-8"))
+            print(f"Private key written to {output_path_cert_key}, this should now be moved to a safe location")
 
     if output_path_cert:
         with open(output_path_cert, "w", encoding="utf-8") as f:
             f.write(cert_data.decode("utf-8"))
+            print(f"Certificate written to {output_path_cert}")
 
     if output_path_cert_combined:
         with open(output_path_cert_combined, "w", encoding="utf-8") as f:
             f.write(key_data.decode("utf-8"))
             f.write(cert_data.decode("utf-8"))
+
+    print(f"Certificate and key written to {output_path_cert_combined}, this should now be moved to a safe location")
 
 
 if __name__ == "__main__":
